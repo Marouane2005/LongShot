@@ -110,12 +110,16 @@ public class CaptureService extends AccessibilityService {
                 new TakeScreenshotCallback() {
                     @Override
                     public void onSuccess(ScreenshotResult result) {
-                        if (!running) return;
-                        button.setVisibility(View.VISIBLE);
                         HardwareBuffer buffer = result.getHardwareBuffer();
+                        if (!running) {
+                            buffer.close();
+                            return;
+                        }
+                        button.setVisibility(View.VISIBLE);
                         Bitmap hardware = Bitmap.wrapHardwareBuffer(buffer, result.getColorSpace());
                         Bitmap frame = hardware == null ? null
                                 : hardware.copy(Bitmap.Config.ARGB_8888, false);
+                        if (hardware != null) hardware.recycle();
                         buffer.close();
                         if (frame == null) finish("Could not read the screen");
                         else handle(frame);
@@ -318,7 +322,7 @@ public class CaptureService extends AccessibilityService {
     public void onDestroy() {
         running = false;
         handler.removeCallbacksAndMessages(null);
-        if (button != null) windows.removeView(button);
+        if (button != null && button.isAttachedToWindow()) windows.removeView(button);
         super.onDestroy();
     }
 }
