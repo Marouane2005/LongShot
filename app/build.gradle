@@ -7,8 +7,17 @@ android {
         applicationId "com.marouane.longshot"
         minSdk 30
         targetSdk 37
-        versionCode 1
-        versionName "1.0"
+        versionCode 3
+        versionName "1.1.1"
+    }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
