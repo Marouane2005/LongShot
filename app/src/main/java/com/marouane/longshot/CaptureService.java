@@ -58,6 +58,8 @@ public class CaptureService extends AccessibilityService {
     /** takeScreenshot is rate limited by the platform (about 3 per second). */
     private static final long SCREENSHOT_INTERVAL_MS = 400;
     private static final int MAX_SCREENSHOT_RETRIES = 5;
+    /** A swipe that was cancelled leaves the page where it was; try again this many times. */
+    private static final int MAX_SWIPE_RETRIES = 2;
     /** Slow drag... */
     private static final long SWIPE_MS = 500;
     /** ...followed by holding the finger still, so the release velocity is ~0 and nothing flings. */
@@ -91,7 +93,11 @@ public class CaptureService extends AccessibilityService {
         BitmapSink sink;
         /** Distance of the last swipe in frame px (tie-break hint for the matcher). */
         int lastScrollHint = -1;
-        int frames;
+        /** Written on the worker thread, read on the main thread. */
+        volatile int frames;
+        /** The last swipe was cancelled, so an unchanged page does not mean the end. */
+        volatile boolean swipeCancelled;
+        int cancelledRetries;
     }
 
     /** Output rows go straight into one preallocated bitmap (native memory, not Java heap). */
@@ -308,6 +314,8 @@ public class CaptureService extends AccessibilityService {
             return;
         }
         screenshotRetries = 0;
+        final Session current = session;
+        if (current != null) current.swipeCancelled = false;
         Path path = new Path();
         path.moveTo(x, fromY);
         path.lineTo(x, toY);
@@ -322,6 +330,7 @@ public class CaptureService extends AccessibilityService {
 
             @Override
             public void onCancelled(GestureDescription g) {
+                if (current != null) current.swipeCancelled = true;
                 main.postDelayed(CaptureService.this::capture, SETTLE_MS);
             }
         }, main);
@@ -412,6 +421,9 @@ public class CaptureService extends AccessibilityService {
 
         switch (res) {
             case END:
+                if (s.swipeCancelled && s.cancelledRetries++ < MAX_SWIPE_RETRIES) {
+                    break; // the swipe never moved the page: scroll again instead of stopping
+                }
                 postFinish("Reached the end");
                 return;
             case NO_MATCH:
@@ -429,7 +441,7 @@ public class CaptureService extends AccessibilityService {
             return;
         }
         if (s.frames >= MAX_FRAMES) {
-            postFinish("Reached the maximum height");
+            postFinish("Reached the frame limit");
             return;
         }
 
@@ -521,7 +533,12 @@ public class CaptureService extends AccessibilityService {
 
     /** Writes the stitched image as one PNG. Returns a user message, or null if nothing was captured. */
     private String save(Session s) {
-        if (s == null || s.stitcher == null) return null;
+        if (s == null) return null;
+        if (s.stitcher == null) {
+            // Setup failed after the output bitmap was allocated.
+            if (s.sink != null) s.sink.out.recycle();
+            return null;
+        }
         Bitmap out = s.sink.out;
         Uri uri = null;
         ContentResolver resolver = getContentResolver();
