@@ -88,7 +88,8 @@ public class MainActivity extends AppCompatActivity {
         render(isServiceEnabled());
     }
 
-    private void render(boolean on) {
+    /** Package-private so the UI test can show both states. */
+    void render(boolean on) {
         error.setVisibility(View.GONE);
         statusDot.setActivated(on);
         status.setText(on ? R.string.status_on : R.string.status_off);
