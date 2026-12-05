@@ -19,6 +19,9 @@ LongShot takes scrolling (long) screenshots on Android. Tap a floating button, a
 2. Open LongShot and tap **Open Accessibility settings**, then enable the LongShot service. The app shows whether the service is on and marks the first step as done.
 3. If Android says the setting is restricted: tap **Open App info** in LongShot (or go to Settings > Apps > LongShot), open the three-dot menu, choose **Allow restricted settings**, then try again.
 
+### F-Droid
+LongShot is being submitted to F-Droid. F-Droid signs its builds with its own key, which is different from the key on the GitHub APK. Android won't update one over the other, so if you switch between the GitHub APK and the F-Droid build, uninstall the app first.
+
 ## Use
 Open the page you want to capture and tap **LONG** to start. Tap **STOP** to finish early. Drag the button to move it.
 

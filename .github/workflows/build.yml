@@ -23,8 +23,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
-      - name: Unit tests, lint and debug APK
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - name: Unit tests, lint, debug and release builds
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --stacktrace
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:

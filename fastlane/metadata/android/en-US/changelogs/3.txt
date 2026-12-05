@@ -1,0 +1,3 @@
+Now available on F-Droid.
+Fixed the app version shown in the app and in Android settings.
+Added store description for F-Droid.

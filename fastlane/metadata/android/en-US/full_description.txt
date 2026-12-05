@@ -1,0 +1,21 @@
+LongShot takes scrolling screenshots. Tap the floating button and the app scrolls the page for you, captures it piece by piece and joins the pieces into one tall PNG.
+
+<b>What it does</b>
+• A floating LONG / STOP button you can drag anywhere on the screen.
+• Scrolls the page by itself and stops when it reaches the end.
+• Seamless joins: the status bar, app bar and bottom navigation appear once, and the floating button never ends up in the image.
+• Saves a single PNG to Pictures/LongShot, so it shows up in your gallery.
+
+<b>Private by design</b>
+LongShot has no internet access and sends nothing anywhere. It asks for no permissions. It does not read the text on your screen.
+
+<b>Accessibility service</b>
+Android only lets an app scroll other apps and take screenshots through an accessibility service, so LongShot is one. It uses two capabilities and nothing else: taking screenshots and performing gestures (the scroll swipe). You turn it on yourself in Settings > Accessibility. If Android says the setting is restricted, open App info, tap the three-dot menu and choose "Allow restricted settings".
+
+<b>Good to know</b>
+• Needs Android 11 or newer.
+• Apps that block screenshots, such as banking apps, cannot be captured.
+• Video and animations can stop the stitching early.
+• The longest image is 20000 px high.
+
+LongShot is free software under the MIT licence. Source code and issues: https://github.com/Marouane2005/LongShot
