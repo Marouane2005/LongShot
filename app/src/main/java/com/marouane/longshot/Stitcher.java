@@ -181,20 +181,25 @@ public final class Stitcher {
             sessionTop = top;
             sessionBottom = bottom;
         }
-        // Never let the region grow back over rows that were already treated as header/footer.
-        top = Math.max(top, sessionTop);
-        bottom = Math.min(bottom, sessionBottom);
-        if (bottom - top < height / 10) {
-            bottom = sessionBottom;
-            top = sessionTop;
+        // Matching may use a narrower region than the session's (a flat gap under the app bar
+        // looks "fixed" in this pair), but rows are always written and planned against the
+        // session's bars. Otherwise rows held back for an overlay would be dropped when the
+        // per-pair header seems to grow.
+        int matchTop = Math.max(top, sessionTop);
+        int matchBottom = Math.min(bottom, sessionBottom);
+        if (matchBottom - matchTop < height / 10) {
+            matchTop = sessionTop;
+            matchBottom = sessionBottom;
         }
+        top = sessionTop;
+        bottom = sessionBottom;
 
-        int[] match = findOffset(prev, cur, top, bottom, floatMask, expectedScroll);
+        int[] match = findOffset(prev, cur, matchTop, matchBottom, floatMask, expectedScroll);
         if (match == null) return Result.NO_MATCH;
         int d = match[0];
         if (d == 0) return Result.END;
 
-        markFloating(prev, cur, top, bottom, d, floatMask);
+        markFloating(prev, cur, matchTop, matchBottom, d, floatMask);
 
         if (frames == 1) {
             // First pair: the header is now known. Write it once, from the first frame.

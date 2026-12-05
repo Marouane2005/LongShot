@@ -400,4 +400,49 @@ public class StitcherTest {
         assertEquals(H, sink.height());
         assertArrayEquals(f, java.util.Arrays.copyOf(sink.out, W * H));
     }
+
+    /**
+     * Random pages, step sizes and overlays. Seeds 109 and 125 once lost rows: a flat gap under the
+     * app bar looked like part of the fixed header, so rows held back for the floating button were
+     * dropped when the header seemed to grow.
+     */
+    @Test
+    public void randomPagesStitchWithoutLosingRows() {
+        int[] seeds = new int[62];
+        for (int i = 0; i < 60; i++) seeds[i] = i;
+        seeds[60] = 109;
+        seeds[61] = 125;
+        StringBuilder failures = new StringBuilder();
+        for (int seed : seeds) {
+            String problem = stitchRandomPage(seed);
+            if (problem != null) failures.append("seed ").append(seed).append(": ").append(problem).append('\n');
+        }
+        assertEquals(failures.toString(), 0, failures.length());
+    }
+
+    private static String stitchRandomPage(int seed) {
+        Random r = new Random(seed);
+        boolean dark = r.nextBoolean();
+        boolean rtl = r.nextBoolean();
+        int len = CONTENT + 200 + r.nextInt(5000);
+        int[] p = page(len, 1000 + seed, dark, rtl);
+        Screen s = new Screen();
+        s.dark = dark;
+        s.fab = r.nextInt(3) == 0;
+        s.translucentNav = r.nextInt(4) == 0;
+        int[] steps = new int[1 + r.nextInt(4)];
+        for (int i = 0; i < steps.length; i++) steps[i] = 120 + r.nextInt(300);
+        int navHint = r.nextBoolean() ? 0 : NAV;
+        ArraySink sink = new ArraySink(20000);
+        Stitcher st = new Stitcher(W, H, STATUS, navHint, 20000, sink);
+        Stitcher.Result res = run(st, p, s, steps, 100);
+        if (res != Stitcher.Result.END) return "result " + res;
+        if (sink.height() != HEADER + len + NAV) return "height " + sink.height() + " instead of " + (HEADER + len + NAV);
+        // Overlays may stay in the last screen, everything above it must be exact page content.
+        int exact = s.fab || s.translucentNav ? len - CONTENT : len;
+        for (int y = 0; y < exact; y++) {
+            if (!java.util.Arrays.equals(row(p, y), sink.row(HEADER + y))) return "content row " + y + " differs";
+        }
+        return null;
+    }
 }
