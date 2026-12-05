@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One spacing scale: 4, 8, 12, 16, 24, 32, 48. -->
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+    <dimen name="space_48">48dp</dimen>
+
+    <!-- Radius scale. -->
+    <dimen name="radius_8">8dp</dimen>
+
+    <dimen name="button_height">56dp</dimen>
+    <!-- Keeps paragraphs under about 70 characters on wide screens. -->
+    <dimen name="text_max_width">520dp</dimen>
+
+    <!-- Side margin of the main column; grows with the window. -->
+    <dimen name="screen_margin">24dp</dimen>
+</resources>

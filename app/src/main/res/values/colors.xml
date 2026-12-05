@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Neutrals, tinted toward the accent hue. -->
+    <color name="bg">#F6F8F7</color>
+    <color name="tonal">#E4EBE9</color>
+    <color name="divider">#DCE3E1</color>
+    <color name="text">#14201E</color>
+    <color name="text_muted">#4F5E5B</color>
+
+    <!-- The one accent: primary action, focus, step markers, "on" status. -->
+    <color name="accent">#0F766E</color>
+    <color name="on_accent">#FFFFFF</color>
+
+    <!-- Semantic, kept apart from the accent. -->
+    <color name="danger">#B3261E</color>
+
+    <!-- Floating button while a capture runs. -->
+    <color name="stop_bg">#2B3836</color>
+    <color name="on_stop">#FFFFFF</color>
+
+    <!-- Launcher icon. -->
+    <color name="icon_bg">#0F766E</color>
+    <color name="icon_fg">#FFFFFF</color>
+</resources>
