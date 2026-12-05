@@ -1,4 +1,65 @@
 <resources>
     <string name="app_name">LongShot</string>
     <string name="service_description">Shows a floating button that takes screenshots, scrolls the page and joins them into one long image. Images stay on your phone.</string>
+
+    <!-- Main screen -->
+    <string name="status_on">Service on</string>
+    <string name="status_off">Service off</string>
+    <string name="headline_off">Turn on the LongShot service</string>
+    <string name="headline_on">Ready to capture</string>
+    <string name="lede_off">LongShot needs its accessibility service to take screenshots and scroll the page for you. It does not read the text on your screen.</string>
+    <string name="lede_on">The LONG button floats over other apps. Open the page you want to capture and tap it.</string>
+    <string name="action_open_settings">Open Accessibility settings</string>
+    <string name="action_review_settings">Accessibility settings</string>
+    <string name="error_settings">Accessibility settings could not be opened. Open Settings, then Accessibility, and turn on LongShot.</string>
+
+    <string name="section_steps">How to capture</string>
+    <string name="step_1_title">Turn on LongShot</string>
+    <string name="step_1_detail_off">In Accessibility settings, open Installed apps and switch LongShot on.</string>
+    <string name="step_1_detail_on">Done. You can switch it off in the same place.</string>
+    <string name="step_2_title">Open the page or chat</string>
+    <string name="step_2_detail">Scroll to where the capture should start.</string>
+    <string name="step_3_title">Tap LONG</string>
+    <string name="step_3_detail">Tap STOP at any time, or wait for the bottom of the page.</string>
+    <string name="step_done">Done</string>
+
+    <string name="section_facts">Good to know</string>
+    <string name="fact_saved_label">Saved to</string>
+    <string name="fact_saved_value">Pictures/LongShot</string>
+    <string name="fact_height_label">Longest image</string>
+    <string name="fact_height_value">20000 px</string>
+    <string name="fact_blocked_label">Cannot be captured</string>
+    <string name="fact_blocked_value">Apps that block screenshots, such as banking apps.</string>
+    <string name="fact_moving_label">May stop early</string>
+    <string name="fact_moving_value">Video and animations can stop the stitching.</string>
+
+    <string name="section_restricted">If Android says the setting is restricted</string>
+    <string name="restricted_body">Open App info, tap the three-dot menu, choose Allow restricted settings, then come back and turn LongShot on.</string>
+    <string name="action_app_info">Open App info</string>
+    <string name="version">Version %s</string>
+
+    <!-- Floating button -->
+    <string name="button_long">LONG</string>
+    <string name="button_stop">STOP</string>
+    <string name="button_saving">…</string>
+    <string name="button_long_desc">Start a long screenshot</string>
+    <string name="button_stop_desc">Stop and save the long screenshot</string>
+    <string name="button_saving_desc">Saving</string>
+
+    <!-- Capture results -->
+    <string name="result_with_saved">%1$s. %2$s</string>
+    <string name="saved">%1$d×%2$d px. Saved to Pictures/LongShot</string>
+    <string name="msg_stopped">Stopped</string>
+    <string name="msg_end">Reached the end of the page</string>
+    <string name="msg_max_height">Reached the maximum height</string>
+    <string name="msg_frame_limit">Reached the frame limit</string>
+    <string name="msg_no_match">Could not match the next part, so the capture stopped</string>
+    <string name="msg_screenshot_failed">Screenshot failed (code %d)</string>
+    <string name="msg_unreadable">Could not read the screen</string>
+    <string name="msg_out_of_memory">Out of memory, so the capture stopped</string>
+    <string name="msg_rotated">The screen rotated, so the capture stopped</string>
+    <string name="msg_scroll_failed">Could not scroll the page</string>
+    <string name="msg_stopped_with">Stopped: %s</string>
+    <string name="msg_save_no_access">Could not save: no gallery access</string>
+    <string name="msg_save_failed">Could not save: %s</string>
 </resources>

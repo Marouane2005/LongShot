@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_24"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/space_48">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="@dimen/space_8"
+            app:drawableStartCompat="@drawable/ic_mark"
+            android:gravity="center_vertical"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.LongShot.Title" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_48"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/status_dot"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_8"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.LongShot.Mono" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:maxWidth="@dimen/text_max_width"
+            android:textAppearance="@style/TextAppearance.LongShot.Headline" />
+
+        <TextView
+            android:id="@+id/lede"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:maxWidth="@dimen/text_max_width"
+            android:textAppearance="@style/TextAppearance.LongShot.Muted" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:maxWidth="@dimen/text_max_width"
+            android:text="@string/action_open_settings" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/secondary"
+            style="@style/Widget.LongShot.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
+            android:maxWidth="@dimen/text_max_width"
+            android:text="@string/action_review_settings"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/error"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:accessibilityLiveRegion="polite"
+            android:maxWidth="@dimen/text_max_width"
+            android:textAppearance="@style/TextAppearance.LongShot.Small"
+            android:textColor="@color/danger"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_48"
+            android:text="@string/section_steps"
+            android:textAppearance="@style/TextAppearance.LongShot.Title" />
+
+        <LinearLayout
+            android:id="@+id/steps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:divider="@drawable/divider_row"
+            android:orientation="vertical"
+            android:showDividers="middle" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_48"
+            android:text="@string/section_facts"
+            android:textAppearance="@style/TextAppearance.LongShot.Title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:divider="@drawable/divider_row"
+            android:orientation="vertical"
+            android:showDividers="middle">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_12"
+            android:paddingBottom="@dimen/space_12">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fact_saved_label"
+                android:textAppearance="@style/TextAppearance.LongShot.Small" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:maxWidth="@dimen/text_max_width"
+                android:text="@string/fact_saved_value"
+                android:textAppearance="@style/TextAppearance.LongShot.MonoValue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_12"
+            android:paddingBottom="@dimen/space_12">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fact_height_label"
+                android:textAppearance="@style/TextAppearance.LongShot.Small" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:maxWidth="@dimen/text_max_width"
+                android:text="@string/fact_height_value"
+                android:textAppearance="@style/TextAppearance.LongShot.MonoValue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_12"
+            android:paddingBottom="@dimen/space_12">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fact_blocked_label"
+                android:textAppearance="@style/TextAppearance.LongShot.Small" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:maxWidth="@dimen/text_max_width"
+                android:text="@string/fact_blocked_value"
+                android:textAppearance="@style/TextAppearance.LongShot" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_12"
+            android:paddingBottom="@dimen/space_12">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fact_moving_label"
+                android:textAppearance="@style/TextAppearance.LongShot.Small" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:maxWidth="@dimen/text_max_width"
+                android:text="@string/fact_moving_value"
+                android:textAppearance="@style/TextAppearance.LongShot" />
+        </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_48"
+            android:maxWidth="@dimen/text_max_width"
+            android:text="@string/section_restricted"
+            android:textAppearance="@style/TextAppearance.LongShot.Title" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:maxWidth="@dimen/text_max_width"
+            android:text="@string/restricted_body"
+            android:textAppearance="@style/TextAppearance.LongShot.Muted" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/appInfo"
+            style="@style/Widget.LongShot.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:maxWidth="@dimen/text_max_width"
+            android:text="@string/action_app_info" />
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_32"
+            android:textAppearance="@style/TextAppearance.LongShot.Caption" />
+    </LinearLayout>
+</ScrollView>

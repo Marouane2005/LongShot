@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/space_16"
+    android:paddingBottom="@dimen/space_16">
+
+    <FrameLayout
+        android:layout_width="@dimen/space_32"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no">
+
+        <TextView
+            android:id="@+id/stepNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:gravity="center_vertical"
+            android:textAppearance="@style/TextAppearance.LongShot.Mono"
+            android:textColor="@color/accent"
+            android:textSize="16sp" />
+
+        <ImageView
+            android:id="@+id/stepDone"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/stepTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="@dimen/text_max_width"
+            android:textAppearance="@style/TextAppearance.LongShot.Strong" />
+
+        <TextView
+            android:id="@+id/stepDetail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:maxWidth="@dimen/text_max_width"
+            android:textAppearance="@style/TextAppearance.LongShot.Small" />
+    </LinearLayout>
+</LinearLayout>

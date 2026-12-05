@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LongShot design tokens
+
+  Personality: a precise, quiet instrument. It does one job, so the screen says what state the
+  service is in, what to do next, and gets out of the way.
+
+  Type:    IBM Plex Sans for text and headings (400, 500, 600), IBM Plex Mono only for values such
+           as paths and sizes. Scale in sp: 12, 14, 16, 18, 30.
+  Colour:  cool neutrals tinted toward teal (colors.xml) and one accent, teal #0F766E in light and
+           #5CCFC0 in dark. Danger red is separate. No gradients.
+  Space:   4, 8, 12, 16, 24, 32, 48 (dimens.xml). Radius 4 and 8.
+  Layout:  one left-aligned column; margins grow at 600dp and 840dp so lines stay short.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.LongShot" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/tonal</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorSurface">@color/bg</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/text_muted</item>
+        <item name="colorError">@color/danger</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="fontFamily">@font/plex_sans</item>
+        <item name="materialButtonStyle">@style/Widget.LongShot.Button</item>
+    </style>
+
+    <style name="TextAppearance.LongShot" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineHeight">24sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Headline">
+        <item name="android:textSize">30sp</item>
+        <item name="android:lineHeight">36sp</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:lineHeight">24sp</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Strong">
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Muted">
+        <item name="android:textColor">@color/text_muted</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Small" parent="TextAppearance.LongShot.Muted">
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineHeight">20sp</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Mono" parent="TextAppearance.LongShot.Small">
+        <item name="android:fontFamily">@font/plex_mono_regular</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.MonoValue" parent="TextAppearance.LongShot">
+        <item name="android:fontFamily">@font/plex_mono_regular</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Caption" parent="TextAppearance.LongShot.Mono">
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">16sp</item>
+    </style>
+
+    <style name="TextAppearance.LongShot.Button" parent="TextAppearance.LongShot">
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="ShapeAppearance.LongShot.Button" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_8</item>
+    </style>
+
+    <style name="Widget.LongShot.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.LongShot.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.LongShot.Button</item>
+    </style>
+
+    <style name="Widget.LongShot.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.LongShot.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.LongShot.Button</item>
+    </style>
+</resources>

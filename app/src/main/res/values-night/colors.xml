@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#101716</color>
+    <color name="tonal">#222D2B</color>
+    <color name="divider">#25302E</color>
+    <color name="text">#E8EFED</color>
+    <color name="text_muted">#A3B2AF</color>
+
+    <color name="accent">#5CCFC0</color>
+    <color name="on_accent">#06201C</color>
+
+    <color name="danger">#F2B8B5</color>
+
+    <color name="stop_bg">#D5E0DD</color>
+    <color name="on_stop">#14201E</color>
+</resources>

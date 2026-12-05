@@ -2,13 +2,13 @@ package com.marouane.longshot;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
+import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.graphics.Bitmap;
 import android.graphics.ColorSpace;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.HardwareBuffer;
 import android.net.Uri;
@@ -58,6 +58,8 @@ public class CaptureService extends AccessibilityService {
     /** takeScreenshot is rate limited by the platform (about 3 per second). */
     private static final long SCREENSHOT_INTERVAL_MS = 400;
     private static final int MAX_SCREENSHOT_RETRIES = 5;
+    /** A swipe that was cancelled leaves the page where it was; try again this many times. */
+    private static final int MAX_SWIPE_RETRIES = 2;
     /** Slow drag... */
     private static final long SWIPE_MS = 500;
     /** ...followed by holding the finger still, so the release velocity is ~0 and nothing flings. */
@@ -91,7 +93,11 @@ public class CaptureService extends AccessibilityService {
         BitmapSink sink;
         /** Distance of the last swipe in frame px (tie-break hint for the matcher). */
         int lastScrollHint = -1;
-        int frames;
+        /** Written on the worker thread, read on the main thread. */
+        volatile int frames;
+        /** The last swipe was cancelled, so an unchanged page does not mean the end. */
+        volatile boolean swipeCancelled;
+        int cancelledRetries;
     }
 
     /** Output rows go straight into one preallocated bitmap (native memory, not Java heap). */
@@ -135,7 +141,7 @@ public class CaptureService extends AccessibilityService {
 
     @Override
     public void onInterrupt() {
-        if (running) finishSession("Stopped");
+        if (running) finishSession(getString(R.string.msg_stopped));
     }
 
     @Override
@@ -162,22 +168,21 @@ public class CaptureService extends AccessibilityService {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    // Drag math uses absolute screen coordinates, so LEFT is deliberate; the click is forwarded
+    // to performClick() on a tap.
+    @SuppressLint({"ClickableViewAccessibility", "RtlHardcoded"})
     private void showButton() {
         button = new Button(this);
-        button.setText("LONG");
-        button.setTextColor(0xFFFFFFFF);
-        button.setTextSize(13);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setTypeface(getResources().getFont(R.font.plex_sans_semibold));
+        button.setTextSize(14);
         button.setAllCaps(false);
         button.setMinWidth(0);
         button.setMinHeight(0);
-        button.setMinimumWidth(0);
-        button.setMinimumHeight(0);
-        button.setPadding(dp(14), dp(8), dp(14), dp(8));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xE01D9BF0);
-        bg.setCornerRadius(dp(20));
-        button.setBackground(bg);
+        button.setMinimumWidth(dp(64));
+        button.setMinimumHeight(dp(48)); // touch target
+        button.setPadding(dp(16), dp(8), dp(16), dp(8));
+        button.setStateListAnimator(null);
+        setButtonState(ButtonState.IDLE);
 
         params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -233,6 +238,37 @@ public class CaptureService extends AccessibilityService {
         windows.addView(button, params);
     }
 
+    private enum ButtonState { IDLE, RUNNING, SAVING }
+
+    /** Label, description and colours of the floating button for the current phase. */
+    private void setButtonState(ButtonState state) {
+        if (button == null) return;
+        boolean idle = state == ButtonState.IDLE;
+        int fill = getColor(idle ? R.color.accent : R.color.stop_bg);
+        int ink = getColor(idle ? R.color.on_accent : R.color.on_stop);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(fill);
+        bg.setCornerRadius(dp(8));
+        bg.setStroke(dp(1), ink & 0x66FFFFFF); // keeps the edge visible over same-coloured content
+        button.setBackground(bg);
+        button.setTextColor(ink);
+        switch (state) {
+            case RUNNING:
+                button.setText(R.string.button_stop);
+                button.setContentDescription(getString(R.string.button_stop_desc));
+                break;
+            case SAVING:
+                button.setText(R.string.button_saving);
+                button.setContentDescription(getString(R.string.button_saving_desc));
+                break;
+            case IDLE:
+            default:
+                button.setText(R.string.button_long);
+                button.setContentDescription(getString(R.string.button_long_desc));
+                break;
+        }
+    }
+
     private void setButtonHidden(boolean hidden) {
         if (button != null) button.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
     }
@@ -241,7 +277,7 @@ public class CaptureService extends AccessibilityService {
         if (saving) return;
         if (running) {
             stopRequested = true;
-            button.setText("…");
+            setButtonState(ButtonState.SAVING);
         } else {
             start();
         }
@@ -258,7 +294,7 @@ public class CaptureService extends AccessibilityService {
         stopRequested = false;
         screenshotRetries = 0;
         session = new Session();
-        button.setText("STOP");
+        setButtonState(ButtonState.RUNNING);
         capture();
     }
 
@@ -266,7 +302,7 @@ public class CaptureService extends AccessibilityService {
     private void capture() {
         if (!running) return;
         if (stopRequested && session != null && session.frames > 0) {
-            finishSession("Stopped by touch");
+            finishSession(getString(R.string.msg_stopped));
             return;
         }
         setButtonHidden(true);
@@ -297,17 +333,19 @@ public class CaptureService extends AccessibilityService {
             main.postDelayed(this::capture, SCREENSHOT_INTERVAL_MS);
             return;
         }
-        finishSession("Screenshot failed (code " + code + ")");
+        finishSession(getString(R.string.msg_screenshot_failed, code));
     }
 
     /** Slow swipe up by {@code step} px, then hold still, then wait for the content to settle. */
     private void scroll(final float x, final float fromY, final float toY) {
         if (!running) return;
         if (stopRequested) {
-            finishSession("Stopped by touch");
+            finishSession(getString(R.string.msg_stopped));
             return;
         }
         screenshotRetries = 0;
+        final Session current = session;
+        if (current != null) current.swipeCancelled = false;
         Path path = new Path();
         path.moveTo(x, fromY);
         path.lineTo(x, toY);
@@ -322,10 +360,11 @@ public class CaptureService extends AccessibilityService {
 
             @Override
             public void onCancelled(GestureDescription g) {
+                if (current != null) current.swipeCancelled = true;
                 main.postDelayed(CaptureService.this::capture, SETTLE_MS);
             }
         }, main);
-        if (!sent) finishSession("Could not scroll");
+        if (!sent) finishSession(getString(R.string.msg_scroll_failed));
     }
 
     private void hold(GestureDescription.StrokeDescription drag, float x, float y) {
@@ -367,9 +406,9 @@ public class CaptureService extends AccessibilityService {
                     hardware.recycle();
                 }
             }
-            if (frame == null) error = "Could not read the screen";
+            if (frame == null) error = getString(R.string.msg_unreadable);
         } catch (RuntimeException | OutOfMemoryError e) {
-            error = "Could not read the screen";
+            error = getString(R.string.msg_unreadable);
         } finally {
             buffer.close();
         }
@@ -387,9 +426,9 @@ public class CaptureService extends AccessibilityService {
         try {
             process(s, frame);
         } catch (OutOfMemoryError e) {
-            postFinish("Out of memory, stopped");
+            postFinish(getString(R.string.msg_out_of_memory));
         } catch (RuntimeException e) {
-            postFinish("Stopped: " + e.getMessage());
+            postFinish(getString(R.string.msg_stopped_with, String.valueOf(e.getMessage())));
         }
     }
 
@@ -397,12 +436,12 @@ public class CaptureService extends AccessibilityService {
         if (s.stitcher == null) {
             if (!init(s, frame.getWidth(), frame.getHeight())) {
                 frame.recycle();
-                postFinish("Out of memory, stopped");
+                postFinish(getString(R.string.msg_out_of_memory));
                 return;
             }
         } else if (frame.getWidth() != s.screenW || frame.getHeight() != s.screenH) {
             frame.recycle();
-            postFinish("Screen rotated, stopped");
+            postFinish(getString(R.string.msg_rotated));
             return;
         }
 
@@ -412,24 +451,27 @@ public class CaptureService extends AccessibilityService {
 
         switch (res) {
             case END:
-                postFinish("Reached the end");
+                if (s.swipeCancelled && s.cancelledRetries++ < MAX_SWIPE_RETRIES) {
+                    break; // the swipe never moved the page: scroll again instead of stopping
+                }
+                postFinish(getString(R.string.msg_end));
                 return;
             case NO_MATCH:
-                postFinish("Could not match the next part, stopped");
+                postFinish(getString(R.string.msg_no_match));
                 return;
             case FULL:
-                postFinish("Reached the maximum height");
+                postFinish(getString(R.string.msg_max_height));
                 return;
             case CONTINUE:
             default:
                 break;
         }
         if (stopRequested) {
-            postFinish("Stopped by touch");
+            postFinish(getString(R.string.msg_stopped));
             return;
         }
         if (s.frames >= MAX_FRAMES) {
-            postFinish("Reached the maximum height");
+            postFinish(getString(R.string.msg_frame_limit));
             return;
         }
 
@@ -476,6 +518,8 @@ public class CaptureService extends AccessibilityService {
         return true;
     }
 
+    /** System bar sizes are not exposed by a public API that works from a service. */
+    @SuppressLint("DiscouragedApi")
     private int systemDimen(String name) {
         int id = getResources().getIdentifier(name, "dimen", "android");
         return id > 0 ? getResources().getDimensionPixelSize(id) : 0;
@@ -506,22 +550,27 @@ public class CaptureService extends AccessibilityService {
         saving = true;
         main.removeCallbacksAndMessages(null);
         setButtonHidden(false);
-        if (button != null) button.setText("…");
+        setButtonState(ButtonState.SAVING);
         final Session s = session;
         session = null;
         worker.execute(() -> {
             final String saved = save(s);
             main.post(() -> {
                 saving = false;
-                if (button != null) button.setText("LONG");
-                toast(saved == null ? msg : msg + ". " + saved);
+                setButtonState(ButtonState.IDLE);
+                toast(saved == null ? msg : getString(R.string.result_with_saved, msg, saved));
             });
         });
     }
 
     /** Writes the stitched image as one PNG. Returns a user message, or null if nothing was captured. */
     private String save(Session s) {
-        if (s == null || s.stitcher == null) return null;
+        if (s == null) return null;
+        if (s.stitcher == null) {
+            // Setup failed after the output bitmap was allocated.
+            if (s.sink != null) s.sink.out.recycle();
+            return null;
+        }
         Bitmap out = s.sink.out;
         Uri uri = null;
         ContentResolver resolver = getContentResolver();
@@ -539,7 +588,7 @@ public class CaptureService extends AccessibilityService {
             values.put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/LongShot");
             values.put(MediaStore.MediaColumns.IS_PENDING, 1);
             uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-            if (uri == null) return "Could not save: no gallery access";
+            if (uri == null) return getString(R.string.msg_save_no_access);
             try (OutputStream os = resolver.openOutputStream(uri)) {
                 if (os == null || !out.compress(Bitmap.CompressFormat.PNG, 100, os)) {
                     throw new IOException("write failed");
@@ -548,7 +597,7 @@ public class CaptureService extends AccessibilityService {
             values.clear();
             values.put(MediaStore.MediaColumns.IS_PENDING, 0);
             resolver.update(uri, values, null, null);
-            return out.getWidth() + "×" + h + ". Saved to Pictures/LongShot";
+            return getString(R.string.saved, out.getWidth(), h);
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             if (uri != null) {
                 try {
@@ -557,7 +606,7 @@ public class CaptureService extends AccessibilityService {
                     // best effort
                 }
             }
-            return "Could not save: " + e.getMessage();
+            return getString(R.string.msg_save_failed, String.valueOf(e.getMessage()));
         } finally {
             out.recycle();
         }
