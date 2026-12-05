@@ -1,0 +1,21 @@
+LongShot prend des captures d'écran avec défilement. Touchez le bouton flottant : l'application fait défiler la page, la capture morceau par morceau et assemble le tout en un seul long PNG.
+
+<b>Ce qu'elle fait</b>
+• Un bouton flottant LONG / STOP que vous pouvez déplacer où vous voulez.
+• Fait défiler la page toute seule et s'arrête en bas.
+• Assemblage sans coupure : la barre d'état, la barre d'application et la navigation du bas n'apparaissent qu'une fois, et le bouton flottant n'est jamais dans l'image.
+• Enregistre un seul PNG dans Pictures/LongShot, visible dans votre galerie.
+
+<b>Respect de la vie privée</b>
+LongShot n'a pas accès à Internet et n'envoie rien nulle part. Elle ne demande aucune permission et ne lit pas le texte de votre écran.
+
+<b>Service d'accessibilité</b>
+Android ne permet de faire défiler d'autres applications et de capturer l'écran que par un service d'accessibilité, donc LongShot en est un. Elle n'utilise que deux capacités : prendre des captures d'écran et effectuer des gestes (le balayage du défilement). Vous l'activez vous-même dans Paramètres > Accessibilité. Si Android indique que le réglage est restreint, ouvrez Infos sur l'appli, touchez le menu à trois points et choisissez « Autoriser les paramètres restreints ».
+
+<b>À savoir</b>
+• Nécessite Android 11 ou plus récent.
+• Les applications qui bloquent les captures, comme les applications bancaires, ne peuvent pas être capturées.
+• Les vidéos et les animations peuvent arrêter l'assemblage trop tôt.
+• L'image la plus longue fait 20000 px de haut.
+
+LongShot est un logiciel libre sous licence MIT. Code source et signalements : https://github.com/Marouane2005/LongShot

@@ -1,0 +1,3 @@
+Désormais disponible sur F-Droid.
+Correction de la version affichée dans l'application et dans les paramètres Android.
+Ajout de la description pour la boutique F-Droid.
